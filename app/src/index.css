@@ -147,6 +147,21 @@ body {
   animation-fill-mode: forwards;
 }
 
+/* Repost label on the unattributed video (the control case). */
+@keyframes repost-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-repost-in {
+  animation: repost-in 220ms ease-out both;
+}
+
 /* Like button: 1.0 → 1.3 → 1.0, ~400ms (spec §3.5). */
 @keyframes like-pop {
   0% {

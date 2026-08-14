@@ -12,6 +12,7 @@ import {
   HeartIcon,
   LiveIcon,
   MusicNoteIcon,
+  RepeatIcon,
   SearchIcon,
   ShareIcon,
 } from './icons'
@@ -38,6 +39,9 @@ type Props = {
   onExpandReply: () => void
   onNavigate: (tab: NavTab) => void
   onOpenThread: () => void
+  /** Control case: liking an unattributed video offers a repost instead (spec §3.3). */
+  repostVisible: boolean
+  replyCountdown: boolean
 }
 
 const RAIL_COUNT = 'text-[13.125px] font-semibold leading-[1.46] text-rail-count'
@@ -64,7 +68,8 @@ function Avatar({
 function TopNav() {
   return (
     <div className="absolute inset-x-0 top-[48px] z-20 flex h-[36px] items-center px-[14px] text-white">
-      <LiveIcon className="h-[26px] w-[26px] drop-shadow" />
+      {/* Shadow matches the export's own filter: dy 1, blur 2.15, black 49%. */}
+      <LiveIcon className="h-[28px] w-[27px] drop-shadow-[0_1px_2.15px_rgba(0,0,0,0.49)]" />
       <div className="flex flex-1 items-center justify-center gap-[26px]">
         <span className="relative text-[17px] font-semibold text-white/60">
           Following
@@ -140,6 +145,8 @@ export function FypPlayer({
   onExpandReply,
   onNavigate,
   onOpenThread,
+  repostVisible,
+  replyCountdown,
 }: Props) {
   const lastTap = useRef(0)
 
@@ -193,7 +200,18 @@ export function FypPlayer({
           onExpire={onExpireReply}
           onSend={onSendReply}
           onOpenThread={onOpenThread}
+          countdown={replyCountdown}
         />
+      )}
+
+      {/* Control case (spec §3.3): an unattributed video offers a repost, never the
+          reply card. Sits where the attribution chip would be — directly above the
+          creator's handle — and borrows the repost chip's treatment from S1. */}
+      {!attributed && repostVisible && (
+        <div className="animate-repost-in absolute bottom-[232px] left-[11px] z-30 flex h-[24px] items-center gap-[5px] rounded-[4px] bg-surface-04 px-[6px]">
+          <span className="text-[15px] font-medium leading-none text-white">Repost</span>
+          <RepeatIcon className="h-[16px] w-[16px] shrink-0 text-white" />
+        </div>
       )}
 
       {/* Caption block */}

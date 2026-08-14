@@ -46,6 +46,12 @@ type Props = {
   onExpire: () => void
   onSend: (index: number, moduleWidth: number) => void
   onOpenThread: () => void
+  /**
+   * Does the offer expire on its own? True when the like opened it. False when the
+   * user opened it by tapping the pill — a deliberate open should not be snatched
+   * away, so the card then persists until it is closed.
+   */
+  countdown: boolean
 }
 
 export function QuickReply({
@@ -56,6 +62,7 @@ export function QuickReply({
   onExpire,
   onSend,
   onOpenThread,
+  countdown,
 }: Props) {
   const chipRefs = useRef<(HTMLButtonElement | null)[]>([])
   const [moduleW, setModuleW] = useState(MODULE_FALLBACK_W)
@@ -115,8 +122,9 @@ export function QuickReply({
             ...({ '--dx': `${dx}px`, '--dy': `${dy}px` } as React.CSSProperties),
           }}
         >
-          {/* Countdown: 3px, #FA2D6C, depleting right to left over 8s (spec §3.5). */}
-          {open && (
+          {/* Countdown: 3px, #FA2D6C, depleting right to left over 8s (spec §3.5).
+              Absent entirely when the card was opened by tapping the pill. */}
+          {open && countdown && (
             <div
               className="animate-countdown absolute left-0 top-0 h-[3px] bg-[#FA2D6C]"
               onAnimationEnd={onExpire}

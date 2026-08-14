@@ -73,16 +73,17 @@ The presentation outline (Slide 7, second speaking block) carries the fullest ar
 
 ## Copy is fixed
 
-From spec §3.9. Do not substitute your own — except that **the user renamed the cast**, so `Amy` is dead everywhere:
+Spec §3.9's copy is **superseded**. Everything below comes from Figma nodes and the author; do not restore the spec's strings:
 
 ```
-Attribution chip:  (avatar only, no name — "Sent you")
-Banner label:      Reply to lucina214
-Chips:             😂 IJBOL   💀 DEAD   🔥 PERIOD   😭 STOP
-Sent state:        Sent
-Sender frame:      lucina214's phone
-Suppression toast: Muted for now
+Attribution chip:  Sent you          (avatar only, no name)
+Card header:       @lucina214 sent you this, reply now!
+Chips:             🤣 LOL   💀 I’m ded   💅 Period      (three, not four)
+Send toast:        Sent to Lucina214
+Inbox row:         Lucina214 / Sent just now
 ```
+
+Chip copy lives in one place, [app/src/replies.ts](app/src/replies.ts) — emoji and label are stored separately because the emoji is reused alone by the DM balloons. Spec §3.4's 20-character budget no longer binds: there are three chips, not four, and the frame is wider.
 
 | Role | Name | Avatar |
 |---|---|---|
@@ -91,26 +92,30 @@ Suppression toast: Muted for now
 
 `@isabelcanto` is a handle derived from the display name the user gave; if they supply a real one, change it in [app/src/FypPlayer.tsx](app/src/FypPlayer.tsx).
 
-Budget: **6 characters per chip, 20 total.** Derived from real pixel width in §3.4 — 145px of text room across four labels — not from taste. Chips are *reactions, not openers*: they acknowledge without handing the receiver a conversation to carry.
+Chips are *reactions, not openers*: they acknowledge without handing the receiver a conversation to carry.
 
-Presentation slides are Chinese; **in-product UI copy stays English.**
+**Language split.** Everything inside the phone frame stays English — it is product UI, and translating it would look amateurish on a mock. Everything outside it (page header, scene panel, demo path) is Chinese, because the deck is Chinese. Product terms the audience will hear spoken in English — `chip`, `repost`, `Inbox`, `Sent you` — stay English inside the Chinese copy. This follows the language rule at the top of `tiktok-presentation-outline.md`.
 
 ## Architecture
 
 Single page, no router, no backend. One `useState` scene machine drives everything:
 
 ```js
-scene: 'S0' | 'S1' | 'S2' | 'S3' | 'S4' | 'S5' | 'S6'
+scene: 'S0' | 'S1' | 'S2' | 'S3' | 'S5' | 'S6' | 'S7' | 'S8'
 ```
 
-`S0` unattributed · `S1` idle · `S2` liked/banner up · `S3` sent · `S4` sender's phone · `S5` dismissed · `S6` expired. No state library.
+`S0` unattributed · `S1` idle · `S2` card open · `S3` sent · `S5` dismissed · `S6` expired · `S7` inbox · `S8` DM thread. No state library.
 
-**The scene switcher is required, not polish** (§4). The largest demo risk is a viewer who opens the link, sees a TikTok clone, and never finds the feature. Panel to the left of the phone frame on desktop; a `DEMO` pill under 480px. Styled as tooling, not as product. Print the six-step demo path on it.
+**`S4` (sender's phone) was removed at the author's request.** Spec §3.7 and §0.3 still describe it as the most important frame; it is deliberately out of scope now. Do not reintroduce it from the spec.
+
+**The scene switcher is required, not polish** (§4). The largest demo risk is a viewer who opens the link, sees a TikTok clone, and never finds the feature. Panel to the left of the phone frame on desktop; a `演示` pill under 480px. Styled as tooling, not as product. It prints the seven-step demo path.
+
+A page header sits above both, carrying the deliverable's title. It is hidden under 480px so the frame can still fill the viewport per §1.2; `CHROME_H` in `App.tsx` accounts for its height in the frame-scaling math.
 
 Two theme worlds, and mixing them is the most likely visual error:
 
 - **Over-video chrome** (feed, banner) — white on video, dark translucent + blur. No elevation tier.
-- **Light surfaces** (`S4`, the DM thread) — `--l-*` tokens, white bg, near-black text, grey bubbles, real scrim + shadow. `S4` is where the wrong palette usually gets applied.
+- **Light surfaces** (`S7` inbox, `S8` DM thread) — white bg, near-black text, grey bubbles. Built from author-supplied screenshots with live overlays, not from spec §1.4's `--l-*` set.
 
 ## Stack and delivery
 

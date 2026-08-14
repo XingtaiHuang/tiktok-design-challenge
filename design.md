@@ -42,7 +42,7 @@ Observed but not tokenised in the node:
 | Nav bar fill | `#000000`, hairline `#333` at 0.5px | ✅ node |
 
 ⚠️ Not covered by this node — still on spec §1.4 fallbacks, pending their own nodes:
-`--surface-overlay` `rgba(0,0,0,0.60)` + blur 20 · `--surface-chip` `rgba(255,255,255,0.16)` · `--hairline` `rgba(255,255,255,0.12)` · `--brand-cyan` `#25F4EE` · the entire `--l-*` light set for S4.
+`--surface-overlay` `rgba(0,0,0,0.60)` + blur 20 · `--surface-chip` `rgba(255,255,255,0.16)` · `--hairline` `rgba(255,255,255,0.12)` · `--brand-cyan` `#25F4EE` · the entire `--l-*` light set (never used — the light screens come from screenshots).
 
 ## Type
 
@@ -195,7 +195,7 @@ Drawn at `417 × 902`, scaled by `414/417`. `dm-context.png` (834 × 1804, exact
 
 This is the **user's** thread, not the sender's phone — the reply sits on the right, outgoing. Reached two ways: tapping the toast, or the Lucina214 row in the Inbox. Back returns to the Inbox.
 
-⚠️ S4 ("Sender's phone", spec §3.7) is still a different screen and still unbuilt: it is lucina's device receiving the reply, which is what closes the loop the problem statement opens.
+⚠️ **S4 ("Sender's phone", spec §3.7) was removed at the author's request.** It would have been lucina's device *receiving* the reply — the frame spec §0.3 calls the most important one in the demo, because the stated problem is that the sender hears nothing back. As built, the prototype proves the reply was sent and where it came to rest, but never shows it arriving on the other side.
 
 **Emoji balloons.** Opening the thread fires a one-shot burst of 22 balloons of the sent reaction, rising off the top with drift and rotation and fading out — an iMessage-style screen effect, per the author's reference.
 
